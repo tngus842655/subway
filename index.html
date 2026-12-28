@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지하철 빈자리 눈치게임 | 누가 먼저 내릴까?</title>
+<meta name="description" content="앉아 있는 승객 7명 중 누가 먼저 내릴지 맞혀 보세요. 옷차림과 행동을 살피다가 자리가 나면 앉는 게임입니다. 매일 새 열차가 옵니다.">
+<link rel="canonical" href="https://tngus842655.github.io/subway/">
+<meta name="theme-color" content="#14110f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="지하철 빈자리 눈치게임 | 누가 먼저 내릴까?">
+<meta property="og:description" content="앉아 있는 승객 7명 중 누가 먼저 내릴지 맞혀 보세요. 매일 새 열차가 옵니다.">
+<meta property="og:url" content="https://tngus842655.github.io/subway/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://tngus842655.github.io/subway/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="지하철 의자에 앉은 승객 7명과 손잡이를 잡은 손, 전광판에 '누가 먼저 내릴까?'가 표시된 모습">
+<meta name="twitter:card" content="summary_large_image">
+<!-- 구글 애널리틱스: 방문자 수 측정 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-F2X4G54SN9"></script>
+<script>
+  window["ga-disable-G-F2X4G54SN9"] = location.hostname !== "tngus842655.github.io"; // 내 PC에서 연 것은 세지 않는다.
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag("js", new Date());
+  gtag("config", "G-F2X4G54SN9");
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300793b'/%3E%3Cpath d='M14.5 0h3v11h-3z' fill='%23fff'/%3E%3Ccircle cx='16' cy='19' r='8' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section class="car" id="car" data-scene="tunnel" aria-label="지하철 객실">
+  <p class="led" id="led" role="status"></p>
+  <div class="cabin">
+    <div class="door" aria-hidden="true"><i></i><i></i></div>
+    <div class="bench">
+      <div class="window" aria-hidden="true">
+        <div class="view tunnel"></div>
+        <div class="view city"></div>
+        <div class="view river"></div>
+        <div class="platform" id="platform"><span id="platformName"></span></div>
+        <b class="pillar"></b><b class="pillar"></b>
+      </div>
+      <div class="seats" id="seats"></div>
+    </div>
+    <div class="door" aria-hidden="true"><i></i><i></i></div>
+  </div>
+</section>
+
+<main class="panel">
+  <div class="route" id="route" hidden>
+    <ol id="stops" aria-hidden="true"></ol>
+    <p class="ends"><span id="routeStart"></span><span id="routeLeft"></span><span id="routeEnd"></span></p>
+  </div>
+
+  <section id="intro">
+    <h1>지하철 빈자리 눈치게임</h1>
+    <p class="lead">곧 내릴 것 같은 사람 앞에 서 있다가, 자리가 나면 앉으세요.</p>
+    <ul class="rules">
+      <li>한 역에 두 칸까지 옮길 수 있어요.</li>
+      <li>옷차림과 행동이 단서예요. 괜히 부산한 사람도 있으니 조심하세요.</li>
+      <li>12정거장을 가는 동안 한 번이라도 앉으면 성공이에요.</li>
+    </ul>
+    <div class="buttons">
+      <button type="button" class="primary" id="startDaily">오늘의 열차 타기</button>
+      <button type="button" class="secondary" id="startPractice">연습 판</button>
+    </div>
+  </section>
+
+  <section id="turn" hidden>
+    <p class="news" id="news"></p>
+    <h2 id="who"></h2>
+    <p class="act" id="act"></p>
+    <p class="past" id="past"></p>
+    <button type="button" class="primary wide" id="go"></button>
+  </section>
+
+  <section id="result" hidden>
+    <p class="news" id="resultMode"></p>
+    <h2 class="big" id="resultTitle" tabindex="-1"></h2>
+    <p id="resultText"></p>
+    <p class="past" id="resultBest"></p>
+    <dl id="records">
+      <div><dt>연속으로 앉은 날</dt><dd id="streak"></dd></div>
+      <div><dt>최고 기록</dt><dd id="best"></dd></div>
+    </dl>
+    <div class="buttons">
+      <button type="button" class="primary" id="copy">결과 복사</button>
+      <button type="button" class="secondary" id="again">연습 한 판 더</button>
+      <button type="button" class="secondary" id="toDaily">오늘의 열차 타기</button>
+    </div>
+    <textarea id="copyText" rows="5" readonly hidden aria-label="복사할 결과"></textarea>
+    <p class="past" id="tomorrow">내일은 새 열차가 와요.</p>
+  </section>
+
+  <p class="privacy">방문자 수를 알기 위해 <a href="https://www.google.com/policies/privacy/partners/" target="_blank" rel="noopener">구글 애널리틱스</a>를 쓰며, 이때 쿠키가 저장돼요. 게임 기록은 이 브라우저에만 남아요.</p>
+</main>
+
+<script src="ride.js"></script>
+<script src="people.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
